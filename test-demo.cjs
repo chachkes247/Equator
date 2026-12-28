@@ -49,3 +49,23 @@ evalIn("state.localProducts[0].qty=2;render()");
 assert.equal(get('localSubtotal').textContent,'₪40.00');
 assert.equal(evalIn('safeUrl("javascript:alert(1)")'),'');
 console.log('PASS: local products, separate prices, missing price, quantity, combined total, source links, persistence, escaping');
+
+// The real retailer snapshot is independent of synthetic basket estimates.
+const oq=(packs,club)=>evalIn('diaperQuote(diaperOffers[0],'+packs+','+club+')');
+assert.equal(oq(1,true).total,3490);
+assert.equal(oq(2,false).total,6980);
+assert.equal(oq(2,true).total,6000);
+assert.equal(oq(2,true).unitPrice,75);
+assert.equal(oq(3,true).total,9490);
+assert.equal(oq(4,true).total,12980); // only one verified promotion redemption
+assert.equal(evalIn('diaperQuote(diaperOffers[2],2).diapers'),84);
+assert.throws(()=>oq(0,true),/pack quantity/);
+assert.ok(get('diaperOffers').innerHTML.includes('₪69.80'));
+get('diaperClub').checked=true;get('diaperClub').onchange();
+assert.ok(get('diaperOffers').innerHTML.includes('₪60.00'));
+assert.ok(get('diaperOffers').innerHTML.includes('₪0.75'));
+get('diaperPacks').value='3';get('diaperPacks').oninput();
+assert.ok(get('diaperOffers').innerHTML.includes('₪94.90'));
+console.log('PASS: retailer snapshot, pack contents, club eligibility, pair promotions, unverified repeat redemptions, unit pricing');
+get('diaperPacks').value='';get('diaperPacks').oninput();
+assert.ok(get('diaperOffers').innerHTML.includes('בחרו כמות'));
