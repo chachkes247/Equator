@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.env
+.venv/
+# Retailer snapshots are external source data, not project code.
+PriceFull*.xml
+PriceFull*.gz
+PromoFull*.xml
+PromoFull*.gz
+quote.json

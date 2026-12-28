@@ -40,7 +40,7 @@ Shilav publishes [₪29 home delivery and free delivery above ₪199](https://ww
 
 ### Real integration path
 
-The Israeli [Consumer Protection and Fair Trade Authority's published price-transparency directory](https://www.gov.il/he/pages/cpfta_prices_regulations) lists official price/promotion feed endpoints, including [Shufersal](https://prices.shufersal.co.il/?page=1) and [Rami Levy](https://www.rami-levy.co.il/he/price-transparency). A next-stage ingestion service should use official published files in accordance with applicable terms, preserve per-store timestamps, identify exact product IDs, independently normalize package quantity, and parse promotions with eligibility, minimum purchase, expiration, redemption caps and combination rules. These feeds are linked but no automated import or refresh has been implemented or verified. The current static snapshot is not a claim of comprehensive coverage.
+The Israeli [Consumer Protection and Fair Trade Authority's published price-transparency directory](https://www.gov.il/he/pages/cpfta_prices_regulations) lists official price/promotion feed endpoints, including [Shufersal](https://prices.shufersal.co.il/?page=1) and [Rami Levy](https://www.rami-levy.co.il/he/price-transparency). A next-stage ingestion service should use official published files in accordance with applicable terms, preserve per-store timestamps, identify exact product IDs, independently normalize package quantity, and parse promotions with eligibility, minimum purchase, expiration, redemption caps and combination rules. An experimental [offline feed importer](tools/PRICE_FEED_IMPORT.md) now accepts manually downloaded PriceFull and PromoFull XML/GZIP files, preserves provenance, and calculates conservative single-SKU quantity offers. It is tested on synthetic fixtures, not validated on actual retailer XML and not integrated into the browser UI. No automated download or refresh has been implemented or verified. The current static snapshot is not a claim of comprehensive coverage.
 
 ## Next milestones
 1. Investigate permissions and ingest retailer price-transparency feeds from authorized sources.
@@ -53,4 +53,6 @@ The Israeli [Consumer Protection and Fair Trade Authority's published price-tran
 The public showcase must not imply live results or real store coverage before validated integration.
 
 ## Tests
+The Python feed-import tests run with `python3 -m unittest discover -s tools -p "test_import_price_feed.py" -v`. Both test suites are configured in GitHub Actions.
+
 Run `node test-demo.cjs` with Node.js. Tests cover modeled basket optimization, filters, persistence, local products, price separation, input escaping, snapshot offer calculations, membership eligibility, promotion limits, exact per-diaper pricing, delivery fees and thresholds, and exclusion of unknown costs from delivered-price rankings.

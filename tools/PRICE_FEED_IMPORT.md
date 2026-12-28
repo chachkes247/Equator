@@ -1,0 +1,46 @@
+# Experimental offline price-transparency importer
+
+This is an opt-in Python 3.10+ command-line tool for importing manually downloaded Israeli retailer price-transparency files. It does not scrape price-comparison websites, fetch network data, or connect the imported result to the browser demo. It has been tested against **synthetic** fixtures only; the real-world retailer dialect still needs validation against actual downloads.
+
+## Sources
+
+- [Israel Consumer Protection and Fair Trade Authority: price-transparency regulations and retailer links](https://www.gov.il/he/pages/cpfta_prices_regulations)
+- [Shufersal's official price-transparency file directory](https://prices.shufersal.co.il/)
+- [Authority XML format guidance, published by the Federation of Israeli Chambers of Commerce (PDF, Hebrew)](https://www.chamber.org.il/media/148016/1002.pdf)
+- [Price-transparency regulations, including field/code table (PDF, Hebrew)](https://www.chamber.org.il/media/147842/7442.pdf)
+
+The Shufersal file directory was confirmed accessible and displaying file listings on 2026-12-28; the actual XML/GZ contents have not been verified. This tool intentionally does not fetch from it automatically.
+
+## Try it
+
+1. Start at a retailer's official price-transparency directory. Manually download `PriceFull` and optionally `PromoFull` files from the same chain, subchain, and branch. Keep their original filenames.
+2. Run from the repository root, substituting the actual downloaded filenames and comparison date/time below. The filenames and chain/store IDs in this example are **illustrative placeholders**:
+
+```sh
+python3 tools/import_price_feed.py \
+  PriceFull0000000000001-001-001-20261228-0900.gz \
+  --promo PromoFull0000000000001-001-001-20261228-0900.gz \
+  --as-of '2026-12-28T12:00:00+02:00' \
+  --barcode 7290017088068 --packs 2 \
+  --source-url https://prices.shufersal.co.il/ --output quote.json
+```
+
+The default barcode is a candidate BabySitter size-4 SKU (EAN 7290017088068). Verify the displayed product name and package count against the actual physical product. Do not equate all size-4 packs; the importer uses the feed's own explicit multi-unit count (subject to consistent package metadata) or leaves unit price empty. Quantity=1 with unit 'יחידה' may mean one selling pack, not one diaper, and is treated as unknown. Prices are in ILS. Use the explicit `--club-member` option only if the shopper qualifies for retailer-club offers. For synthetic files, always use `--synthetic`.
+
+The JSON contains source filename, chain/subchain/branch ID, file publication timestamp, item update timestamp when available, barcode/name, regular pack price, number of units per pack when reliably available, promotion eligibility and exclusion reason, and an estimated basket total and per-unit price.
+
+## Conservative scope
+
+- Local XML and GZIP only; a consistent full-snapshot filename and file header are required. The supported naming variant includes three IDs (chain/subchain/store). Retailer-specific variants may need adapters.
+- Only item status 1 is accepted. Later incremental files are not merged. A snapshot is not necessarily the price currently in effect. Stock and delivery cost are not verified.
+- Single-SKU, single-group, quantity deals only. Requires an unambiguous Hebrew N-for-X description (e.g. `2 ב-60 ₪`) matching XML quantity and discounted price, an exact active time window, supported reward type and explicit public/retailer-club eligibility. A missing or unclear field excludes the promotion. This strict subset will omit otherwise legitimate promotions.
+- A single bundle redemption may be applied, with additional packs at shelf price. No assumption that the offer repeats, no discount stacking, multi-product sets, coupon or spending threshold logic.
+- No retailer data files, credentials or fictional market prices are included.
+
+## Tests
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools -p 'test_import_price_feed.py' -v
+```
+
+The tests generate temporary synthetic fixtures, including fabricated prices/branch IDs and an intentionally explicit fixture label. They cover two-pack arithmetic, package counts, club membership, expiration, incompatible or insufficient promotion metadata, GZIP, timestamp and branch mismatches, deltas, XML declaration rejection, and conservative repeat-redemption handling.
