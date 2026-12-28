@@ -22,7 +22,7 @@ The basket-comparison and routing sections use invented retail-chain prices, sto
 
 ## First real-product vertical: BabySitter diapers, size 4
 
-A deliberately separate comparison panel calculates merchandise totals and price per diaper for 1–20 packages using real retailer pages examined on **2026-12-28**. Offers are static observations, not a live feed, branch-level availability or a guaranteed current price. Shipping excluded from the merchandise ranking; each card shows known delivery terms separately.
+A deliberately separate comparison panel calculates merchandise totals and price per diaper for 1–20 packages using real retailer pages examined on **2026-12-28**. Offers are static observations, not a live feed, branch-level availability or a guaranteed current price. By default, shipping is excluded from the merchandise ranking. The optional delivery mode calculates an estimated final amount from verified published delivery fees/free-shipping thresholds for this product basket only. Unknown shipping costs remain unranked and never count as free. Checkout terms, destination and stock may change the final amount.
 
 | Source | Pack contents | Pack price | Promotion |
 | --- | ---: | ---: | --- |
@@ -33,6 +33,10 @@ A deliberately separate comparison panel calculates merchandise totals and price
 The manufacturer describes its size 4 standard pack as 40 diapers (8–14 kg); retailer listings disagree on contents for barcode 7290017088068. See also [Topharm size 4, 40 units](https://topharm.co.il/בייביסיטר-חיתולים-סיפור-ישראלי-מידה-%E2%81%A64%E2%81%A9-למשקל-%E2%81%A68-14%E2%81%A9-ק%D7%B4ג-40-יחידות/). We therefore track offer-specific package count even when a barcode is matched. No substitution with size 4+.
 
 The calculation uses integer agorot, exact requested pack count, and a conservative maximum of one qualifying pair promotion per basket (repeatability/expiration not verified). The user opts into club eligibility; without it the regular price applies. Higher-quantity scenarios require confirmation with the retailer. The snapshot details and direct source links are separated from simulated shopping routes so no real prices are mixed into synthetic basket calculations.
+
+### Delivery cost estimates
+
+Shilav publishes [₪29 home delivery and free delivery above ₪199](https://www.shilav.co.il/policies/shipping-policy). Ecopharm lists free shipping above ₪399; below that threshold its fee is unknown in this snapshot. The [manufacturer’s shipping policy](https://baby-sitter.co.il/pages/מדיניות-משלוחים) determines shipping at checkout. Exact thresholds are treated conservatively as strictly above the advertised value. No delivery availability or final checkout is verified.
 
 ### Real integration path
 
@@ -49,4 +53,4 @@ The Israeli [Consumer Protection and Fair Trade Authority's published price-tran
 The public showcase must not imply live results or real store coverage before validated integration.
 
 ## Tests
-Run `node test-demo.cjs` with Node.js. Tests cover modeled basket optimization, filters, persistence, local products, price separation, input escaping, snapshot offer calculations, membership eligibility, promotion limits and exact per-diaper pricing.
+Run `node test-demo.cjs` with Node.js. Tests cover modeled basket optimization, filters, persistence, local products, price separation, input escaping, snapshot offer calculations, membership eligibility, promotion limits, exact per-diaper pricing, delivery fees and thresholds, and exclusion of unknown costs from delivered-price rankings.

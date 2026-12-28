@@ -20,10 +20,10 @@
 <main class="wrap">
 <section class="hero"><div><h1>הסל שלך. השכונה שלך.</h1><p>תכננו מסלול קניות חכם בין הסניפים הקרובים אליכם.</p></div><div class="loc"><div class="field"><label for="area">שכונה בתל אביב</label><select id="area"><option>הצפון הישן</option><option>מרכז העיר</option><option>פלורנטין</option><option>רמת אביב</option></select></div><div class="field"><label for="radius">רדיוס חיפוש</label><select id="radius"><option value=".5">500 מטר</option><option value="1" selected>קילומטר</option><option value="2">2 קילומטרים</option><option value="4">4 קילומטרים</option></select></div><button id="refresh">עדכון השוואה</button></div></section>
 <section class="panel external-panel" id="external-prices">
-<div class="panelhead"><div><h2>חיתולי BabySitter · מידה 4 (8–14 ק״ג)</h2><div class="sub">השוואת מחירים ממקורות קמעונאיים פומביים · מיון לפי מחיר לחיתול לפני משלוח</div></div><span class="snapshot-tag">מחירי אתר שנבדקו 28.12.2026 · לא עדכון חי</span></div>
-<div class="external-controls"><label for="diaperPacks">מספר חבילות</label><input type="number" id="diaperPacks" min="1" max="20" value="2" inputmode="numeric"><label><input type="checkbox" id="diaperClub"> יש לי חברות במועדון שילב</label></div>
+<div class="panelhead"><div><h2>חיתולי BabySitter · מידה 4 (8–14 ק״ג)</h2><div class="sub">השוואת מחירים ממקורות קמעונאיים פומביים · מיון לפי מחיר לחיתול · אפשר לכלול משלוח</div></div><span class="snapshot-tag">מחירי אתר שנבדקו 28.12.2026 · לא עדכון חי</span></div>
+<div class="external-controls"><label for="diaperPacks">מספר חבילות</label><input type="number" id="diaperPacks" min="1" max="20" value="2" inputmode="numeric"><label><input type="checkbox" id="diaperClub"> יש לי חברות במועדון שילב</label><label><input type="checkbox" id="diaperDelivery"> כולל משלוח עד הבית</label></div>
 <div class="external-grid" id="diaperOffers" aria-live="polite"></div>
-<p class="external-note">השוואה לפי תכולת האריזה כפי שמופיעה בכל חנות; אפילו הברקוד 7290017088068 מופיע אצל קמעונאים עם 40 ועם 42 יחידות. מומלץ לוודא את התכולה לפני רכישה. המבצע בשילב הוגבל בחישוב למימוש זוג אחד כי לא אומתו תנאי מימוש חוזר. המחירים והמלאי עלולים להשתנות, והמשלוח אינו כלול בסכומי ההשוואה. נתונים אלו נפרדים מסל ההדגמה. <a href="https://www.gov.il/he/pages/cpfta_prices_regulations" target="_blank" rel="noopener noreferrer">מקורות שקיפות המחירים הרשמיים</a> · <a href="https://prices.shufersal.co.il/?page=1" target="_blank" rel="noopener noreferrer">קובצי שופרסל</a></p>
+<p class="external-note">השוואה לפי תכולת האריזה כפי שמופיעה בכל חנות; אפילו הברקוד 7290017088068 מופיע אצל קמעונאים עם 40 ועם 42 יחידות. מומלץ לוודא את התכולה לפני רכישה. המבצע בשילב הוגבל בחישוב למימוש זוג אחד כי לא אומתו תנאי מימוש חוזר. המחירים והמלאי עלולים להשתנות. במצב כולל משלוח מחושב רק תעריף ידוע לפי הסל הזה; משלוח שמחירו לא אומת אינו מסומן כ־0 ₪ ואינו מדורג. נתונים אלו נפרדים מסל ההדגמה. <a href="https://www.gov.il/he/pages/cpfta_prices_regulations" target="_blank" rel="noopener noreferrer">מקורות שקיפות המחירים הרשמיים</a> · <a href="https://prices.shufersal.co.il/?page=1" target="_blank" rel="noopener noreferrer">קובצי שופרסל</a></p>
 </section>
 <section class="stats" aria-label="סיכום ההשוואה"><div class="stat"><span class="symbol">₪</span><div><div class="desc">המסלול הזול ביותר</div><strong id="bestPrice" class="green">—</strong></div></div><div class="stat"><span class="symbol">↘</span><div><div class="desc">חיסכון מול סניף אחד</div><strong id="saving">—</strong></div></div><div class="stat"><span class="symbol">⌖</span><div><div class="desc">סניפים בטווח</div><strong id="storeCount">—</strong></div></div></section>
 <div class="grid">
@@ -34,7 +34,7 @@
 <div class="local-grid"><div><div id="localCards" class="local-cards"></div><p class="local-note" style="margin-top:9px">המחיר בחנות הוא הבסיס לסל. מחיר המשלוחים הוא להשוואה בלבד, לפני דמי משלוח ושירות. החנויות המקומיות אינן נכללות בחישוב המסלול.</p></div>
 <form id="localForm" class="local-form"><h3 id="localFormTitle">הוספת מוצר קבוע</h3><div class="local-fields"><label>מוצר<input id="localProduct" maxlength="80" required placeholder="למשל פאן דה מי"></label><label>חנות<input id="localShop" maxlength="80" required placeholder="למשל מאפיית השכונה"></label></div><div class="local-fields"><label>גודל / יחידה<input id="localUnit" maxlength="50" placeholder="כיכר"></label><label>מחיר בחנות (₪)<input id="localPrice" type="number" min="0.01" step="0.01" max="100000" placeholder="לא ידוע"></label></div><div class="local-fields"><label>מחיר במשלוחים (₪)<input id="deliveryPrice" type="number" min="0.01" step="0.01" max="100000" placeholder="אופציונלי"></label><label>מקור מחיר משלוחים<select id="deliverySource"><option value="">בחרו מקור</option><option value="Wolt">Wolt</option><option value="משלוחה">משלוחה</option><option value="אחר">אחר</option></select></label></div><label>קישור למוצר במשלוחים (אופציונלי)<input id="deliveryUrl" type="url" placeholder="https://…"></label><p class="local-note">מחיר משלוחים נמלא לאחר בדיקה ידנית. החיפוש בכרטיס המוצר פותח חיפוש חיצוני; אין שליפת מחירים אוטומטית בשלב זה.</p><div class="formbuttons"><button class="btn" type="submit">שמירת מוצר</button><button id="cancelLocal" type="button" class="secondary">ניקוי טופס</button></div></form></div></section>
 <section class="panel chartpanel" id="history"><div class="panelhead"><div><h2>היסטוריית מחיר</h2><div class="sub">מגמת מחיר לדוגמה בשמונת השבועות האחרונים</div></div></div><div class="chartbody"><div class="charttop"><select id="historyProduct" aria-label="מוצר להצגת מגמה"></select><div><strong id="historyValue"></strong><div class="sub">מחיר נוכחי לדוגמה</div></div></div><canvas id="chart" role="img" aria-label="תרשים היסטוריית מחיר מדומה"></canvas></div></section>
-</div><footer class="footer">Equator © 2026 · אב טיפוס עצמאי לתיק עבודות. נתוני הרשתות, המיקומים וההיסטוריה הם סינתטיים להדגמה בלבד; מחירי החנויות המקומיות מוזנים ידנית.</footer>
+</div><footer class="footer">Equator © 2026 · אב טיפוס עצמאי לתיק עבודות. נתוני מסלול הקניות, המיקומים וההיסטוריה הם סינתטיים להדגמה בלבד; השוואת החיתולים מבוססת על תצלום־מצב של מחירי אתרים, ומחירי החנויות המקומיות מוזנים ידנית.</footer>
 </main><div id="toast" class="toast" role="status"></div>
 <script>
 const products=[{id:'milk',name:'חלב 3%',size:'1 ליטר',icon:'🥛',price:6.9},{id:'bread',name:'לחם מחמצת',size:'500 גרם',icon:'🍞',price:16.9},{id:'eggs',name:'ביצים L',size:'12 יחידות',icon:'🥚',price:14.8},{id:'tomato',name:'עגבניות',size:'1 ק״ג',icon:'🍅',price:7.9},{id:'avocado',name:'אבוקדו',size:'1 ק״ג',icon:'🥑',price:12.9},{id:'coffee',name:'פולי קפה',size:'250 גרם',icon:'☕',price:25.9},{id:'yogurt',name:'יוגורט טבעי',size:'200 גרם',icon:'🥣',price:4.9},{id:'pasta',name:'פסטה',size:'500 גרם',icon:'🍝',price:6.5},{id:'apples',name:'תפוחים',size:'1 ק״ג',icon:'🍎',price:9.7},{id:'olive',name:'שמן זית',size:'750 מ״ל',icon:'🫒',price:34.9}];
@@ -47,9 +47,9 @@ const $=s=>document.getElementById(s), money=n=>'₪'+n.toFixed(2), round=n=>Mat
 // Prices observed from original retailer pages on 2026-12-28. Static snapshot, not a live API.
 // Units are offer-specific: do not infer diaper count from the barcode alone.
 const diaperOffers=[
-  {name:'שילב',units:40,packPrice:3490,promo:{packs:2,total:6000,club:true,maxRedemptions:1},url:'https://www.shilav.co.il/collections/diapers/products/חיתולי-בייביסיטר-סיפור-ישראלי-מידה-4-40-יח',delivery:'משלוח בית ₪29; חינם בקנייה מעל ₪199.',notes:'הצעת 2 ב-₪60 לחברי מועדון, באתר בלבד; תוקף ומימוש חוזר לא אומתו.'},
-  {name:'BabySitter · אתר היצרן',units:40,packPrice:3530,url:'https://baby-sitter.co.il/products/חיתולי-בייביסיטר-סטנדרט-סיפורי-ילדים-מידה-4-40-יח',delivery:'דמי משלוח לפי הקופה.',notes:'מהדורת סיפור ישראלי.'},
-  {name:'אקופארם',units:42,packPrice:3490,url:'https://www.ecopharm.co.il/web/?itemid=160099&pagetype=9',delivery:'משלוח חינם מעל ₪399; דמי משלוח אחרים לא אומתו.',notes:'האתר מציין 42 יחידות וברקוד 7290017088068; יש לוודא תכולת אריזה בפועל.'}
+  {name:'שילב',units:40,packPrice:3490,promo:{packs:2,total:6000,club:true,maxRedemptions:1},url:'https://www.shilav.co.il/collections/diapers/products/חיתולי-בייביסיטר-סיפור-ישראלי-מידה-4-40-יח',delivery:'משלוח בית ₪29; חינם בקנייה מעל ₪199.',shipping:{fee:2900,freeAbove:19900},shippingUrl:'https://www.shilav.co.il/policies/shipping-policy',notes:'הצעת 2 ב-₪60 לחברי מועדון, באתר בלבד; תוקף ומימוש חוזר לא אומתו.'},
+  {name:'BabySitter · אתר היצרן',units:40,packPrice:3530,url:'https://baby-sitter.co.il/products/חיתולי-בייביסיטר-סטנדרט-סיפורי-ילדים-מידה-4-40-יח',delivery:'דמי משלוח לפי הקופה.',shippingUrl:'https://baby-sitter.co.il/pages/מדיניות-משלוחים',notes:'מהדורת סיפור ישראלי.'},
+  {name:'אקופארם',units:42,packPrice:3490,url:'https://www.ecopharm.co.il/web/?itemid=160099&pagetype=9',delivery:'משלוח חינם מעל ₪399; דמי משלוח אחרים לא אומתו.',shipping:{fee:null,freeAbove:39900},notes:'האתר מציין 42 יחידות וברקוד 7290017088068; יש לוודא תכולת אריזה בפועל.'}
 ];
 function diaperQuote(offer,packs,club=false){
   if(!Number.isInteger(packs)||packs<1||packs>20)throw new RangeError('pack quantity must be 1–20');
@@ -58,13 +58,34 @@ function diaperQuote(offer,packs,club=false){
   const total=offer.packPrice*(packs-bundles*(p?.packs||0))+bundles*(p?.total||0);
   return {packs,bundles,total,diapers:packs*offer.units,unitPrice:total/(packs*offer.units)};
 }
+function deliveryQuote(offer, quote){
+  const rule=offer.shipping;
+  if(!rule)return null;
+  if(Number.isInteger(rule.freeAbove)&&quote.total>rule.freeAbove)return 0;
+  return Number.isInteger(rule.fee)&&rule.fee>=0?rule.fee:null;
+}
+function rankDiaperOffers(packs,club,delivery){
+  return diaperOffers.map(o=>{
+    const q=diaperQuote(o,packs,club),fee=delivery?deliveryQuote(o,q):0;
+    return {o,q,fee,final:fee===null?null:q.total+fee,
+      finalUnit:fee===null?null:(q.total+fee)/q.diapers};
+  }).sort((a,b)=>(a.finalUnit??Infinity)-(b.finalUnit??Infinity));
+}
 function renderDiaperOffers(){
   const packs=Number($('diaperPacks').value);
   if(!Number.isInteger(packs)||packs<1||packs>20){$('diaperOffers').innerHTML='<p class="empty">בחרו כמות של 1–20 חבילות.</p>';return;}
-  const club=$('diaperClub').checked===true;
-  $('diaperOffers').innerHTML=diaperOffers.map(o=>({o,q:diaperQuote(o,packs,club)})).sort((a,b)=>a.q.unitPrice-b.q.unitPrice).map(({o,q})=>'<article class="external-card"><h3>'+o.name+'</h3><p>'+o.units+' חיתולים בחבילה · '+money(o.packPrice/100)+' לחבילה רגילה</p><strong>'+money(q.total/100)+'</strong><span class="per-unit">'+money(q.unitPrice/100)+' לחיתול · '+q.diapers+' יחידות</span>'+(o.promo?'<div class="offer">'+(q.bundles?'מבצע זוג אחד מחושב':club?'המבצע חל בקניית זוג':'מחיר רגיל — מבצע לחברי מועדון')+'</div>':'')+'<p>'+o.notes+'</p><p>'+o.delivery+'</p><a href="'+o.url+'" target="_blank" rel="noopener noreferrer">בדיקת מחיר ומלאי באתר ↗</a></article>').join('');
+  const club=$('diaperClub').checked===true,withDelivery=$('diaperDelivery').checked===true;
+  $('diaperOffers').innerHTML=rankDiaperOffers(packs,club,withDelivery).map(({o,q,fee,final,finalUnit})=>
+    '<article class="external-card"><h3>'+o.name+'</h3><p>'+o.units+' חיתולים בחבילה · '+money(o.packPrice/100)+' לחבילה רגילה</p>'+
+    (final===null?'<strong>מחיר סופי לא ידוע</strong><span class="per-unit">'+money(q.total/100)+' למוצרים בלבד · '+money(q.unitPrice/100)+' לחיתול</span>':
+    '<strong>'+money(final/100)+'</strong><span class="per-unit">'+money(finalUnit/100)+' לחיתול · '+q.diapers+' יחידות</span>')+
+    (withDelivery?'<p>'+(fee===null?'דמי משלוח לא אומתו — לא נכלל בדירוג': 'מוצרים '+money(q.total/100)+' + משלוח '+money(fee/100))+'</p>':'')+
+    (o.promo?'<div class="offer">'+(q.bundles?'מבצע זוג אחד מחושב':club?'המבצע חל בקניית זוג':'מחיר רגיל — מבצע לחברי מועדון')+'</div>':'')+
+    '<p>'+o.notes+'</p><p>'+o.delivery+'</p>'+(o.shippingUrl?'<a href="'+o.shippingUrl+'" target="_blank" rel="noopener noreferrer">מדיניות משלוחים ↗</a>':'')+
+    '<a href="'+o.url+'" target="_blank" rel="noopener noreferrer">בדיקת מחיר ומלאי באתר ↗</a></article>').join('');
 }
 $('diaperPacks').value='2';$('diaperPacks').oninput=renderDiaperOffers;$('diaperClub').onchange=renderDiaperOffers;
+$('diaperDelivery').onchange=renderDiaperOffers;
 renderDiaperOffers();
 
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}

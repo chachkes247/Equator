@@ -69,3 +69,18 @@ assert.ok(get('diaperOffers').innerHTML.includes('₪94.90'));
 console.log('PASS: retailer snapshot, pack contents, club eligibility, pair promotions, unverified repeat redemptions, unit pricing');
 get('diaperPacks').value='';get('diaperPacks').oninput();
 assert.ok(get('diaperOffers').innerHTML.includes('בחרו כמות'));
+
+// Delivered prices: unknown shipment costs are not converted to zero or ranked ahead.
+assert.equal(evalIn('deliveryQuote(diaperOffers[0],diaperQuote(diaperOffers[0],2,true))'),2900);
+assert.equal(evalIn('deliveryQuote(diaperOffers[0],{total:19900})'),2900);
+assert.equal(evalIn('deliveryQuote(diaperOffers[0],{total:19901})'),0);
+assert.equal(evalIn('deliveryQuote(diaperOffers[1],{total:50000})'),null);
+assert.equal(evalIn('deliveryQuote(diaperOffers[2],{total:39900})'),null);
+assert.equal(evalIn('deliveryQuote(diaperOffers[2],{total:39901})'),0);
+assert.equal(evalIn('rankDiaperOffers(2,true,true)[0].final'),8900);
+assert.equal(evalIn('rankDiaperOffers(2,true,true).filter(x=>x.final===null).length'),2);
+get('diaperPacks').value='2';get('diaperClub').checked=true;
+get('diaperDelivery').checked=true;get('diaperDelivery').onchange();
+assert.ok(get('diaperOffers').innerHTML.includes('₪89.00'));
+assert.ok(get('diaperOffers').innerHTML.includes('מחיר סופי לא ידוע'));
+console.log('PASS: transparent delivery thresholds, known/unknown shipping, delivered-price ranking and display');
