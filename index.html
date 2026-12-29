@@ -13,6 +13,7 @@
 
 /* Real-store snapshot comparison; deliberately separate from demo basket. */
 .external-panel{margin-top:20px;scroll-margin-top:90px}.external-panel .panelhead{align-items:flex-start;flex-wrap:wrap}.snapshot-tag{color:var(--green);font-size:12px;background:var(--mint);border-radius:8px;padding:6px 9px;font-weight:bold}.external-controls{display:flex;flex-wrap:wrap;gap:14px;padding:0 22px 14px;align-items:center}.external-controls input[type=number]{width:80px;border:1px solid var(--line);border-radius:9px;padding:8px}.external-controls label{font-weight:bold;font-size:13px}.external-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 22px 16px}.external-card{padding:15px;border:1px solid var(--line);border-radius:14px;display:grid;gap:8px;align-content:start;min-width:0}.external-card h3{margin:0;font-size:17px}.external-card strong{font-size:25px;color:var(--green)}.external-card .per-unit{font-size:15px;font-weight:bold}.external-card .offer{border-radius:6px;background:#e9f5ed;color:var(--green);padding:6px;font-size:12px}.external-card p{margin:0;font-size:12px;color:var(--muted)}.external-card a{color:var(--green);font-weight:bold;font-size:13px}.external-note{margin:0;padding:0 22px 18px;font-size:12px;color:var(--muted);line-height:1.6}.external-note a{color:var(--green)}@media(max-width:800px){.external-grid{grid-template-columns:1fr;padding-inline:16px}.external-controls,.external-note{padding-inline:16px}}
+.external-import{margin:0 22px 15px;border:1px solid var(--line);border-radius:12px;padding:12px 15px}.external-import summary{cursor:pointer;font-weight:bold;color:var(--green)}.external-import p{font-size:12px;color:var(--muted);line-height:1.6}.import-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.import-actions input{max-width:100%;font-size:12px}.import-actions button{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:white;color:var(--green);cursor:pointer}.external-import .external-grid{padding:4px 0 0}.external-import .external-card{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -23,6 +24,7 @@
 <div class="panelhead"><div><h2>חיתולי BabySitter · מידה 4 (8–14 ק״ג)</h2><div class="sub">השוואת מחירים ממקורות קמעונאיים פומביים · מיון לפי מחיר לחיתול · אפשר לכלול משלוח</div></div><span class="snapshot-tag">מחירי אתר שנבדקו 28.12.2026 · לא עדכון חי</span></div>
 <div class="external-controls"><label for="diaperPacks">מספר חבילות</label><input type="number" id="diaperPacks" min="1" max="20" value="2" inputmode="numeric"><label><input type="checkbox" id="diaperClub"> יש לי חברות במועדון שילב</label><label><input type="checkbox" id="diaperDelivery"> כולל משלוח עד הבית</label></div>
 <div class="external-grid" id="diaperOffers" aria-live="polite"></div>
+<details class="external-import"><summary>ייבוא מחירי סניפים מקובץ שקיפות (ניסיוני)</summary><p>בחרו קובצי JSON שנוצרו בכלי הייבוא של Equator. הקבצים נפתחים מקומית בלבד ואינם נשלחים לשרת. רק נתוני המבצעים הציבוריים מחושבים; תוקף, מלאי ומשלוח דורשים אימות בחנות.</p><div class="import-actions"><label for="feedFiles">קובצי מחיר</label><input type="file" id="feedFiles" accept=".json,application/json" multiple><button type="button" id="clearFeeds">ניקוי נתונים מיובאים</button></div><p id="feedStatus" role="status">טרם יובאו נתוני סניפים.</p><div id="importedOffers" class="external-grid" aria-live="polite"></div></details>
 <p class="external-note">השוואה לפי תכולת האריזה כפי שמופיעה בכל חנות; אפילו הברקוד 7290017088068 מופיע אצל קמעונאים עם 40 ועם 42 יחידות. מומלץ לוודא את התכולה לפני רכישה. המבצע בשילב הוגבל בחישוב למימוש זוג אחד כי לא אומתו תנאי מימוש חוזר. המחירים והמלאי עלולים להשתנות. במצב כולל משלוח מחושב רק תעריף ידוע לפי הסל הזה; משלוח שמחירו לא אומת אינו מסומן כ־0 ₪ ואינו מדורג. נתונים אלו נפרדים מסל ההדגמה. <a href="https://www.gov.il/he/pages/cpfta_prices_regulations" target="_blank" rel="noopener noreferrer">מקורות שקיפות המחירים הרשמיים</a> · <a href="https://prices.shufersal.co.il/?page=1" target="_blank" rel="noopener noreferrer">קובצי שופרסל</a></p>
 </section>
 <section class="stats" aria-label="סיכום ההשוואה"><div class="stat"><span class="symbol">₪</span><div><div class="desc">המסלול הזול ביותר</div><strong id="bestPrice" class="green">—</strong></div></div><div class="stat"><span class="symbol">↘</span><div><div class="desc">חיסכון מול סניף אחד</div><strong id="saving">—</strong></div></div><div class="stat"><span class="symbol">⌖</span><div><div class="desc">סניפים בטווח</div><strong id="storeCount">—</strong></div></div></section>
@@ -53,10 +55,16 @@ const diaperOffers=[
 ];
 function diaperQuote(offer,packs,club=false){
   if(!Number.isInteger(packs)||packs<1||packs>20)throw new RangeError('pack quantity must be 1–20');
-  const p=offer.promo, eligible=p&&(!p.club||club)&&p.total<p.packs*offer.packPrice;
-  const bundles=eligible?Math.min(Math.floor(packs/p.packs),p.maxRedemptions):0;
-  const total=offer.packPrice*(packs-bundles*(p?.packs||0))+bundles*(p?.total||0);
-  return {packs,bundles,total,diapers:packs*offer.units,unitPrice:total/(packs*offer.units)};
+  const promotions=offer.promos??(offer.promo?[offer.promo]:[]);
+  let total=offer.packPrice*packs,bundles=0,selectedPromo=null;
+  for(const p of promotions){
+    if(p.club&&!club)continue;
+    const n=Math.min(Math.floor(packs/p.packs),p.maxRedemptions);
+    const candidate=offer.packPrice*(packs-n*p.packs)+n*p.total;
+    if(n>0&&candidate<total){total=candidate;bundles=n;selectedPromo=p;}
+  }
+  const diapers=offer.units===null?null:packs*offer.units;
+  return {packs,bundles,total,diapers,unitPrice:diapers===null?null:total/diapers,selectedPromo};
 }
 function deliveryQuote(offer, quote){
   const rule=offer.shipping;
@@ -64,16 +72,79 @@ function deliveryQuote(offer, quote){
   if(Number.isInteger(rule.freeAbove)&&quote.total>rule.freeAbove)return 0;
   return Number.isInteger(rule.fee)&&rule.fee>=0?rule.fee:null;
 }
-function rankDiaperOffers(packs,club,delivery){
-  return diaperOffers.map(o=>{
+function rankDiaperOffers(packs,club,delivery,offers=diaperOffers){
+  return offers.map(o=>{
     const q=diaperQuote(o,packs,club),fee=delivery?deliveryQuote(o,q):0;
     return {o,q,fee,final:fee===null?null:q.total+fee,
-      finalUnit:fee===null?null:(q.total+fee)/q.diapers};
+      finalUnit:fee===null||q.diapers===null?null:(q.total+fee)/q.diapers};
   }).sort((a,b)=>(a.finalUnit??Infinity)-(b.finalUnit??Infinity));
+}
+// The importer output is external input, never HTML or executable JavaScript.
+// Accept only the exact candidate SKU and public, active-at-snapshot bundle rules.
+let importedOffers=[];
+const FEED_BARCODE='7290017088068';
+function parseFeedOffer(data){
+  const fail=()=>{throw new Error('מבנה קובץ המחירים או מקורו אינם תקינים');};
+  const cents=v=>{
+    if(typeof v!=='string'||!/^\d{1,6}\.\d{2}$/.test(v))fail();
+    const [whole,fraction]=v.split('.'),n=Number(whole)*100+Number(fraction);
+    if(n<=0||n>10000000)fail();
+    return n;
+  };
+  const id=v=>typeof v==='string'&&/^\d{1,20}$/.test(v);
+  const stamp=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(v)&&Number.isFinite(Date.parse(v));
+  if(!data||data.data_status!=='downloaded_snapshot_not_live'||data.product?.barcode!==FEED_BARCODE)throw new Error('נדרש קובץ ייבוא אמיתי לברקוד '+FEED_BARCODE+' (לא נתוני בדיקה)');
+  const p=data.product,src=data.price_source,asOf=data.comparison_at,url=safeUrl(data.source_url);
+  if(!url||!url.startsWith('https://')||!src||![src.chain_id,src.subchain_id,src.store_id].every(id)||!stamp(src.published_at)||!stamp(asOf)||Date.parse(src.published_at)>Date.parse(asOf)||typeof p.name!=='string'||!p.name.trim()||p.name.length>300)fail();
+  const units=p.units_per_pack;
+  if(units!==null&&(!Number.isInteger(units)||units<2||units>1000))fail();
+  const packPrice=cents(p.shelf_price_ils);
+  if(!Array.isArray(data.promotions)||data.promotions.length>500)fail();
+  const promoSrc=data.promotion_source;
+  if(promoSrc!==null&&(!promoSrc||!stamp(promoSrc.published_at)||Date.parse(promoSrc.published_at)>Date.parse(asOf)||['chain_id','subchain_id','store_id'].some(k=>promoSrc[k]!==src[k])))fail();
+  const promos=[];
+  for(const x of data.promotions){
+    if(!x||x.status!=='eligible'||x.eligibility!=='public')continue;
+    if(!promoSrc||!stamp(x.active_from)||!stamp(x.active_until)||Date.parse(x.active_from)>Date.parse(asOf)||Date.parse(x.active_until)<Date.parse(asOf)||!Number.isInteger(x.bundle_packs)||x.bundle_packs<2||x.bundle_packs>100)fail();
+    promos.push({packs:x.bundle_packs,total:cents(x.bundle_total_ils),club:false,maxRedemptions:1,until:x.active_until});
+  }
+  return {key:[src.chain_id,src.subchain_id,src.store_id,FEED_BARCODE].join(':'),name:'רשת '+src.chain_id+' · סניף '+src.store_id,product:p.name,units,packPrice,promos,url,publishedAt:src.published_at,asOf,delivery:'דמי משלוח לא אומתו.',notes:'מחיר מתוך קובץ שקיפות מקומי; טרם אומת מול האתר או המלאי.'};
+}
+function mergeFeedOffer(offer){
+  const i=importedOffers.findIndex(x=>x.key===offer.key);
+  if(i<0){importedOffers.push(offer);return true;}
+  const previous=importedOffers[i];
+  if(Date.parse(offer.publishedAt)<Date.parse(previous.publishedAt)||
+     (offer.publishedAt===previous.publishedAt&&Date.parse(offer.asOf)<=Date.parse(previous.asOf)))return false;
+  importedOffers[i]=offer;return true;
+}
+function renderImportedOffers(packs,withDelivery){
+  const target=$('importedOffers');
+  if(!importedOffers.length){target.innerHTML='';return;}
+  if(!Number.isInteger(packs)||packs<1||packs>20){target.innerHTML='<p class="empty">בחרו כמות של 1–20 חבילות.</p>';return;}
+  target.innerHTML=rankDiaperOffers(packs,false,withDelivery,importedOffers).map(({o,q,final,finalUnit})=>
+    '<article class="external-card"><h3>'+esc(o.name)+'</h3><p>'+esc(o.product)+'</p><p>'+(o.units===null?'כמות חיתולים בחבילה לא אומתה':o.units+' חיתולים בחבילה')+' · '+money(o.packPrice/100)+' לחבילה</p>'+
+    '<strong>'+(final===null?'מחיר כולל לא ידוע':money(final/100))+'</strong>'+
+    '<span class="per-unit">'+(final===null?money(q.total/100)+' למוצרים בלבד · ':'')+(q.diapers===null?'אין מחיר לחיתול — לא מדורג':money((finalUnit??q.unitPrice)/100)+' לחיתול · '+q.diapers+' יחידות')+'</span>'+
+    (withDelivery?'<p>משלוח לא אומת — לא מדורג</p>':'')+
+    (q.selectedPromo?'<div class="offer">מבצע ציבורי: '+q.selectedPromo.packs+' ב-'+money(q.selectedPromo.total/100)+' · מימוש אחד · עד '+esc(q.selectedPromo.until)+'</div>':'')+
+    '<p>פורסם: '+esc(o.publishedAt)+' · נבחן נכון ל: '+esc(o.asOf)+'</p><p>'+esc(o.notes)+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener noreferrer">מקור הקובץ ↗</a></article>').join('');
+}
+async function importFeedFiles(files){
+  let added=0,ignored=0,errors=[];
+  for(const file of Array.from(files??[]).slice(0,30)){
+    try{
+      if(file.size>1024*1024)throw new Error('קובץ גדול מדי (עד 1MB)');
+      const offer=parseFeedOffer(JSON.parse(await file.text()));
+      if(mergeFeedOffer(offer))added++;else ignored++;
+    }catch(e){errors.push(file.name+': '+(e instanceof Error?e.message:'ייבוא נכשל'));}
+  }
+  $('feedStatus').textContent='נוספו או עודכנו '+added+' סניפים · '+ignored+' קבצים ישנים/כפולים · '+errors.length+' שגיאות'+(errors.length?' — '+errors.join('; '):'');
+  renderDiaperOffers();
 }
 function renderDiaperOffers(){
   const packs=Number($('diaperPacks').value);
-  if(!Number.isInteger(packs)||packs<1||packs>20){$('diaperOffers').innerHTML='<p class="empty">בחרו כמות של 1–20 חבילות.</p>';return;}
+  if(!Number.isInteger(packs)||packs<1||packs>20){$('diaperOffers').innerHTML='<p class="empty">בחרו כמות של 1–20 חבילות.</p>';renderImportedOffers(packs,false);return;}
   const club=$('diaperClub').checked===true,withDelivery=$('diaperDelivery').checked===true;
   $('diaperOffers').innerHTML=rankDiaperOffers(packs,club,withDelivery).map(({o,q,fee,final,finalUnit})=>
     '<article class="external-card"><h3>'+o.name+'</h3><p>'+o.units+' חיתולים בחבילה · '+money(o.packPrice/100)+' לחבילה רגילה</p>'+
@@ -83,9 +154,12 @@ function renderDiaperOffers(){
     (o.promo?'<div class="offer">'+(q.bundles?'מבצע זוג אחד מחושב':club?'המבצע חל בקניית זוג':'מחיר רגיל — מבצע לחברי מועדון')+'</div>':'')+
     '<p>'+o.notes+'</p><p>'+o.delivery+'</p>'+(o.shippingUrl?'<a href="'+o.shippingUrl+'" target="_blank" rel="noopener noreferrer">מדיניות משלוחים ↗</a>':'')+
     '<a href="'+o.url+'" target="_blank" rel="noopener noreferrer">בדיקת מחיר ומלאי באתר ↗</a></article>').join('');
+  renderImportedOffers(packs,withDelivery);
 }
 $('diaperPacks').value='2';$('diaperPacks').oninput=renderDiaperOffers;$('diaperClub').onchange=renderDiaperOffers;
 $('diaperDelivery').onchange=renderDiaperOffers;
+$('feedFiles').onchange=async e=>{await importFeedFiles(e.target.files);e.target.value='';};
+$('clearFeeds').onclick=()=>{importedOffers=[];$('feedStatus').textContent='טרם יובאו נתוני סניפים.';renderDiaperOffers();};
 renderDiaperOffers();
 
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}

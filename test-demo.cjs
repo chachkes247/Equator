@@ -84,3 +84,49 @@ get('diaperDelivery').checked=true;get('diaperDelivery').onchange();
 assert.ok(get('diaperOffers').innerHTML.includes('₪89.00'));
 assert.ok(get('diaperOffers').innerHTML.includes('מחיר סופי לא ידוע'));
 console.log('PASS: transparent delivery thresholds, known/unknown shipping, delivered-price ranking and display');
+
+// The actual Python importer produces this contract from XML. The fixture remains
+// synthetic; only a test-local copy is relabeled to exercise the downloaded-data path.
+const {execFileSync}=require('child_process');
+const fixture=JSON.parse(execFileSync('python3',['-c',`
+import sys, json
+sys.path.insert(0, 'tools')
+from test_import_price_feed import TestImport
+case = TestImport()
+case.setUp()
+try:
+    print(json.dumps(case.imported(), ensure_ascii=False))
+finally:
+    case.tearDown()
+`],{cwd:__dirname,encoding:'utf8'}));
+function parseImported(data){ctx.feedTestData=data;return evalIn('parseFeedOffer(feedTestData)');}
+assert.throws(()=>parseImported(fixture),/לא נתוני בדיקה/);
+const snapshot={...fixture,data_status:'downloaded_snapshot_not_live'};
+const offer=parseImported(snapshot);
+assert.equal(offer.units,40);
+assert.equal(offer.packPrice,3490);
+assert.equal(offer.promos.length,1);
+ctx.feedTestOffer=offer;
+assert.equal(evalIn('diaperQuote(feedTestOffer,4).total'),12980);
+assert.equal(evalIn('mergeFeedOffer(feedTestOffer)'),true);
+assert.equal(evalIn('mergeFeedOffer(feedTestOffer)'),false);
+get('diaperPacks').value='2';get('diaperDelivery').checked=false;get('diaperPacks').oninput();
+assert.ok(get('importedOffers').innerHTML.includes('₪60.00'));
+assert.ok(get('importedOffers').innerHTML.includes('2026-12-28'));
+get('diaperDelivery').checked=true;get('diaperDelivery').onchange();
+assert.ok(get('importedOffers').innerHTML.includes('משלוח לא אומת'));
+const unknown=parseImported({...snapshot,product:{...snapshot.product,units_per_pack:null}});
+ctx.feedTestOffer=unknown;
+assert.equal(evalIn('rankDiaperOffers(2,false,false,[feedTestOffer])[0].finalUnit'),null);
+const dangerous=parseImported({...snapshot,product:{...snapshot.product,name:'<img src=x onerror=alert(1)>'}});
+ctx.feedTestOffer=dangerous;
+evalIn('importedOffers=[feedTestOffer];renderDiaperOffers()');
+assert.ok(get('importedOffers').innerHTML.includes('&lt;img'));
+assert.ok(!get('importedOffers').innerHTML.includes('<img'));
+assert.throws(()=>parseImported({...snapshot,source_url:'javascript:alert(1)'}),/אינם תקינים/);
+assert.throws(()=>parseImported({...snapshot,product:{...snapshot.product,barcode:'123'}}),/נדרש קובץ/);
+assert.throws(()=>parseImported({...snapshot,promotion_source:{...snapshot.promotion_source,store_id:'002'}}),/אינם תקינים/);
+assert.throws(()=>parseImported({...snapshot,promotions:[{...snapshot.promotions[0],active_until:'2026-12-27T12:00:00+02:00'}]}),/אינם תקינים/);
+assert.equal(parseImported({...snapshot,promotions:[{...snapshot.promotions[0],eligibility:'retailer_club'}]}).promos.length,0);
+get('clearFeeds').onclick();assert.equal(get('importedOffers').innerHTML,'');
+console.log('PASS: Python-to-browser contract, synthetic rejection, source validation, deduplication, price calculation, unknown count and shipping, public-only promotions, escaping and reset');

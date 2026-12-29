@@ -1,6 +1,6 @@
 # Experimental offline price-transparency importer
 
-This is an opt-in Python 3.10+ command-line tool for importing manually downloaded Israeli retailer price-transparency files. It does not scrape price-comparison websites, fetch network data, or connect the imported result to the browser demo. It has been tested against **synthetic** fixtures only; the real-world retailer dialect still needs validation against actual downloads.
+This is an opt-in Python 3.10+ command-line tool for importing manually downloaded Israeli retailer price-transparency files. It does not scrape price-comparison websites, fetch network data, or upload data to the browser demo. The browser can open the locally generated JSON result. It has been tested against **synthetic** fixtures only; the real-world retailer dialect still needs validation against actual downloads.
 
 ## Sources
 
@@ -28,6 +28,10 @@ python3 tools/import_price_feed.py \
 The default barcode is a candidate BabySitter size-4 SKU (EAN 7290017088068). Verify the displayed product name and package count against the actual physical product. Do not equate all size-4 packs; the importer uses the feed's own explicit multi-unit count (subject to consistent package metadata) or leaves unit price empty. Quantity=1 with unit 'יחידה' may mean one selling pack, not one diaper, and is treated as unknown. Prices are in ILS. Use the explicit `--club-member` option only if the shopper qualifies for retailer-club offers. For synthetic files, always use `--synthetic`.
 
 The JSON contains source filename, chain/subchain/branch ID, file publication timestamp, item update timestamp when available, barcode/name, regular pack price, number of units per pack when reliably available, promotion eligibility and exclusion reason, and an estimated basket total and per-unit price.
+
+## Compare in the browser
+
+Open `index.html` (or the GitHub Pages demo), expand the experimental price-feed import under the diaper comparison, and select one or more JSON outputs. The browser reads the files locally, validates the candidate barcode and provenance, keeps the newest imported branch snapshot, and recalculates totals for 1–20 packs. The imported section is separate from the existing manually observed retailer offers; it does not assert live prices. Unknown package counts or shipping fees are never ranked as zero. Synthetic-labeled files are rejected, and retailer-specific club deals are excluded because the existing club checkbox applies only to Shilav. Promotion timestamps are shown relative to the import comparison time, not verified current checkout terms. Clear the imported offers to remove them from the session. No automatic persistence or upload.
 
 ## Conservative scope
 
