@@ -128,6 +128,26 @@ class TestImport(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "after requested"):
             self.imported()
 
+    def test_two_id_filename_uses_header_subchain(self):
+        self.price = self.folder / "PriceFull0000000000001-001-202612280900.xml"
+        self.write(PRICE, PROMO)
+        result = self.imported()
+        self.assertEqual(result["price_source"]["subchain_id"], "001")
+        self.assertEqual(result["quote"]["estimated_total_ils"], "60.00")
+
+    def test_header_ids_normalize_padding(self):
+        self.price = self.folder / "PriceFull1-1-1-20261228-0900.xml"
+        self.write(PRICE.replace("<ChainId>0000000000001", "<ChainId>1")
+                        .replace("<SubChainId>001", "<SubChainId>1")
+                        .replace("<StoreId>001", "<StoreId>1"), PROMO)
+        self.assertEqual(self.imported()["price_source"]["chain_id"], "0000000000001")
+
+    def test_two_id_filename_wrong_store_rejected(self):
+        self.price = self.folder / "PriceFull0000000000001-002-202612280900.xml"
+        self.write(PRICE, PROMO)
+        with self.assertRaisesRegex(ValueError, "header and filename"):
+            self.imported()
+
     def test_delta_rejected(self):
         self.price = self.folder / "Price0000000000001-001-001-20261228-0900.xml"
         self.write(PRICE, PROMO)

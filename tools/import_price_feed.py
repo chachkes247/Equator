@@ -95,10 +95,11 @@ def parse_time(value, hour=""):
 
 
 def snapshot_time(path, kind):
-    # Official names occur in YYYYMMDD-HHMMSS and YYYYMMDDHHMM variants.
+    # Official guidance specifies chain/store; Shufersal also includes subchain.
+    # Both forms occur with YYYYMMDD-HHMMSS and YYYYMMDDHHMM timestamps.
     filename = Path(path).name
     match = re.fullmatch(
-        rf"{kind}Full(\d+)-(\d+)-(\d+)-(\d{{8}})-?(\d{{4}}|\d{{6}})\.(?:xml(?:\.gz)?|gz)",
+        rf"{kind}Full(\d+)(?:-(\d+))?-(\d+)-(\d{{8}})-?(\d{{4}}|\d{{6}})\.(?:xml(?:\.gz)?|gz)",
         filename,
         re.I,
     )
@@ -112,9 +113,14 @@ def snapshot_time(path, kind):
 def origin(root, path, kind):
     ids, published = snapshot_time(path, kind)
     header = tuple(field(root, key) for key in ("ChainId", "SubChainId", "StoreId"))
-    if not all(x.isdigit() for x in header) or tuple(map(int, header)) != tuple(map(int, ids)):
+    if not all(x.isdigit() for x in header) or any(
+        expected is not None and int(actual) != int(expected)
+        for actual, expected in zip(header, ids)
+    ):
         raise ValueError("File header and filename disagree on chain, subchain, or store")
-    return {"chain_id": ids[0], "subchain_id": ids[1], "store_id": ids[2],
+    chain, subchain, store = (str(int(value)).zfill(width)
+                              for value, width in zip(header, (13, 3, 3)))
+    return {"chain_id": chain, "subchain_id": subchain, "store_id": store,
             "file": Path(path).name, "published_at": published.isoformat()}
 
 

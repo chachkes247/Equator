@@ -35,7 +35,7 @@ Open `index.html` (or the GitHub Pages demo), expand the experimental price-feed
 
 ## Conservative scope
 
-- Local XML and GZIP only; a consistent full-snapshot filename and file header are required. The supported naming variant includes three IDs (chain/subchain/store). Retailer-specific variants may need adapters.
+- Local XML and GZIP only; a consistent full-snapshot filename and file header are required. Recognizes both the authority-recommended chain/store filename and Shufersal’s chain/subchain/store variant. In both cases the XML header must identify all three IDs; missing filename subchain is resolved from the header. Retailer-specific variants may still need adapters.
 - Only item status 1 is accepted. Later incremental files are not merged. A snapshot is not necessarily the price currently in effect. Stock and delivery cost are not verified.
 - Single-SKU, single-group, quantity deals only. Requires an unambiguous Hebrew N-for-X description (e.g. `2 ב-60 ₪`) matching XML quantity and discounted price, an exact active time window, supported reward type and explicit public/retailer-club eligibility. A missing or unclear field excludes the promotion. This strict subset will omit otherwise legitimate promotions.
 - A single bundle redemption may be applied, with additional packs at shelf price. No assumption that the offer repeats, no discount stacking, multi-product sets, coupon or spending threshold logic.
