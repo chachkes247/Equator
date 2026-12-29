@@ -130,3 +130,29 @@ assert.throws(()=>parseImported({...snapshot,promotions:[{...snapshot.promotions
 assert.equal(parseImported({...snapshot,promotions:[{...snapshot.promotions[0],eligibility:'retailer_club'}]}).promos.length,0);
 get('clearFeeds').onclick();assert.equal(get('importedOffers').innerHTML,'');
 console.log('PASS: Python-to-browser contract, synthetic rejection, source validation, deduplication, price calculation, unknown count and shipping, public-only promotions, escaping and reset');
+const batchFixture=JSON.parse(execFileSync('python3',['-c',`
+import sys, json
+sys.path.insert(0, 'tools')
+from test_import_price_feed_batch import TestBatch, PRICE, PROMO
+case = TestBatch()
+case.setUp()
+try:
+    case.write('Price', '001', '20261228-0900', PRICE)
+    case.write('Promo', '001', '20261228-0900', PROMO)
+    case.write('Price', '002', '20261228-0900', PRICE)
+    print(json.dumps(case.run_batch(), ensure_ascii=False))
+finally:
+    case.tearDown()
+`],{cwd:__dirname,encoding:'utf8'}));
+ctx.batchTestData=batchFixture;
+assert.throws(()=>evalIn('parseFeedDocument(batchTestData)'),/סינתטי/);
+// Test-local relabeling only; the real synthetic flag is rejected above.
+ctx.batchTestData={...batchFixture,data_status:'downloaded_snapshot_not_live',
+  offers:batchFixture.offers.map(x=>({...x,data_status:'downloaded_snapshot_not_live'}))};
+const batchOffers=evalIn('parseFeedDocument(batchTestData)');
+assert.equal(batchOffers.length,2);
+assert.notEqual(batchOffers[0].key,batchOffers[1].key);
+assert.equal(evalIn('parseFeedDocument(batchTestData).map(x=>diaperQuote(x,2).total).join(",")'),'6000,6980');
+ctx.batchTestData.offers[1].source_url='https://example.com/another';
+assert.throws(()=>evalIn('parseFeedDocument(batchTestData)'),/אינם תואמים/);
+console.log('PASS: Python multi-branch batch, synthetic rejection, matching provenance, independent prices');

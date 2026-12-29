@@ -24,7 +24,7 @@
 <div class="panelhead"><div><h2>חיתולי BabySitter · מידה 4 (8–14 ק״ג)</h2><div class="sub">השוואת מחירים ממקורות קמעונאיים פומביים · מיון לפי מחיר לחיתול · אפשר לכלול משלוח</div></div><span class="snapshot-tag">מחירי אתר שנבדקו 28.12.2026 · לא עדכון חי</span></div>
 <div class="external-controls"><label for="diaperPacks">מספר חבילות</label><input type="number" id="diaperPacks" min="1" max="20" value="2" inputmode="numeric"><label><input type="checkbox" id="diaperClub"> יש לי חברות במועדון שילב</label><label><input type="checkbox" id="diaperDelivery"> כולל משלוח עד הבית</label></div>
 <div class="external-grid" id="diaperOffers" aria-live="polite"></div>
-<details class="external-import"><summary>ייבוא מחירי סניפים מקובץ שקיפות (ניסיוני)</summary><p>בחרו קובצי JSON שנוצרו בכלי הייבוא של Equator. הקבצים נפתחים מקומית בלבד ואינם נשלחים לשרת. רק נתוני המבצעים הציבוריים מחושבים; תוקף, מלאי ומשלוח דורשים אימות בחנות.</p><div class="import-actions"><label for="feedFiles">קובצי מחיר</label><input type="file" id="feedFiles" accept=".json,application/json" multiple><button type="button" id="clearFeeds">ניקוי נתונים מיובאים</button></div><p id="feedStatus" role="status">טרם יובאו נתוני סניפים.</p><div id="importedOffers" class="external-grid" aria-live="polite"></div></details>
+<details class="external-import"><summary>ייבוא מחירי סניפים מקובץ שקיפות (ניסיוני)</summary><p>בחרו קובצי JSON שנוצרו בכלי הייבוא של Equator (סניף יחיד או אצווה). הקבצים נפתחים מקומית בלבד ואינם נשלחים לשרת. רק נתוני המבצעים הציבוריים מחושבים; תוקף, מלאי ומשלוח דורשים אימות בחנות.</p><div class="import-actions"><label for="feedFiles">קובצי מחיר</label><input type="file" id="feedFiles" accept=".json,application/json" multiple><button type="button" id="clearFeeds">ניקוי נתונים מיובאים</button></div><p id="feedStatus" role="status">טרם יובאו נתוני סניפים.</p><div id="importedOffers" class="external-grid" aria-live="polite"></div></details>
 <p class="external-note">השוואה לפי תכולת האריזה כפי שמופיעה בכל חנות; אפילו הברקוד 7290017088068 מופיע אצל קמעונאים עם 40 ועם 42 יחידות. מומלץ לוודא את התכולה לפני רכישה. המבצע בשילב הוגבל בחישוב למימוש זוג אחד כי לא אומתו תנאי מימוש חוזר. המחירים והמלאי עלולים להשתנות. במצב כולל משלוח מחושב רק תעריף ידוע לפי הסל הזה; משלוח שמחירו לא אומת אינו מסומן כ־0 ₪ ואינו מדורג. נתונים אלו נפרדים מסל ההדגמה. <a href="https://www.gov.il/he/pages/cpfta_prices_regulations" target="_blank" rel="noopener noreferrer">מקורות שקיפות המחירים הרשמיים</a> · <a href="https://prices.shufersal.co.il/?page=1" target="_blank" rel="noopener noreferrer">קובצי שופרסל</a></p>
 </section>
 <section class="stats" aria-label="סיכום ההשוואה"><div class="stat"><span class="symbol">₪</span><div><div class="desc">המסלול הזול ביותר</div><strong id="bestPrice" class="green">—</strong></div></div><div class="stat"><span class="symbol">↘</span><div><div class="desc">חיסכון מול סניף אחד</div><strong id="saving">—</strong></div></div><div class="stat"><span class="symbol">⌖</span><div><div class="desc">סניפים בטווח</div><strong id="storeCount">—</strong></div></div></section>
@@ -130,13 +130,23 @@ function renderImportedOffers(packs,withDelivery){
     (q.selectedPromo?'<div class="offer">מבצע ציבורי: '+q.selectedPromo.packs+' ב-'+money(q.selectedPromo.total/100)+' · מימוש אחד · עד '+esc(q.selectedPromo.until)+'</div>':'')+
     '<p>פורסם: '+esc(o.publishedAt)+' · נבחן נכון ל: '+esc(o.asOf)+'</p><p>'+esc(o.notes)+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener noreferrer">מקור הקובץ ↗</a></article>').join('');
 }
+function parseFeedDocument(data){
+  if(data?.format!=='equator-price-batch-v1')return [parseFeedOffer(data)];
+  if(data.data_status!=='downloaded_snapshot_not_live'||!Array.isArray(data.offers)||data.offers.length>200)
+    throw new Error('קובץ אצווה לא תקין או סינתטי');
+  return data.offers.map(x=>{
+    if(x.comparison_at!==data.comparison_at||x.source_url!==data.source_url)
+      throw new Error('מקורות או זמני השוואה אינם תואמים בקובץ האצווה');
+    return parseFeedOffer(x);
+  });
+}
 async function importFeedFiles(files){
   let added=0,ignored=0,errors=[];
   for(const file of Array.from(files??[]).slice(0,30)){
     try{
       if(file.size>1024*1024)throw new Error('קובץ גדול מדי (עד 1MB)');
-      const offer=parseFeedOffer(JSON.parse(await file.text()));
-      if(mergeFeedOffer(offer))added++;else ignored++;
+      const offers=parseFeedDocument(JSON.parse(await file.text()));
+      for(const offer of offers){if(mergeFeedOffer(offer))added++;else ignored++;}
     }catch(e){errors.push(file.name+': '+(e instanceof Error?e.message:'ייבוא נכשל'));}
   }
   $('feedStatus').textContent='נוספו או עודכנו '+added+' סניפים · '+ignored+' קבצים ישנים/כפולים · '+errors.length+' שגיאות'+(errors.length?' — '+errors.join('; '):'');

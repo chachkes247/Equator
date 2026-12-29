@@ -8,3 +8,5 @@ PriceFull*.gz
 PromoFull*.xml
 PromoFull*.gz
 quote.json
+
+price-batch.json

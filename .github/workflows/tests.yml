@@ -17,4 +17,4 @@ jobs:
         with:
           python-version: '3.12'
       - run: node test-demo.cjs
-      - run: python -m unittest discover -s tools -p 'test_import_price_feed.py' -v
+      - run: python -m unittest discover -s tools -p 'test_import_price_feed*.py' -v
