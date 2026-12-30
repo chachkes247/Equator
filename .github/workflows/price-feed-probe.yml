@@ -6,6 +6,7 @@ on:
       - 'tools/fetch_shufersal.py'
       - 'tools/import_price_feed.py'
       - 'tools/build_price_batch.py'
+      - 'tools/inspect_price_feed.py'
       - '.github/workflows/price-feed-probe.yml'
 permissions:
   contents: read
@@ -24,6 +25,8 @@ jobs:
             --directory 'https://prices.shufersal.co.il/?page=5&sort=Branch&sortdir=ASC&storeId=124' \
             --directory 'https://prices.shufersal.co.il/?page=50&sort=Branch&sortdir=ASC' \
             --branch 1:117 --branch 5:41 --branch 2:413 --output "$RUNNER_TEMP/equator-feeds"
+      - name: Inspect only the selected barcode
+        run: python tools/inspect_price_feed.py "$RUNNER_TEMP/equator-feeds"
       - name: Build a candidate comparison
         run: |
           as_of=$(python -c 'from datetime import datetime; from zoneinfo import ZoneInfo; print(datetime.now(ZoneInfo("Asia/Jerusalem")).isoformat())')

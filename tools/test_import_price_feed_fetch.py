@@ -35,3 +35,14 @@ class TestFetch(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "not GZIP"):
                 download([PAGE], {(1, 117)}, folder, AS_OF,
                          lambda url, host: HTML.encode() if host == DIRECTORY else b"error")
+
+    def test_inspection_reports_only_requested_sku(self):
+        from inspect_price_feed import inspect
+        from test_import_price_feed import BARCODE
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "PriceFull0000000000001-001-001-20261228-0900.xml"
+            path.write_text(PRICE, encoding="utf-8")
+            result = inspect(folder, BARCODE)
+            self.assertEqual(result[0]["matches"], 1)
+            self.assertEqual(result[0]["records"][0]["selected_values"]["ItemStatus"], "1")
+            self.assertEqual(inspect(folder, "1234567890123")[0]["records"], [])
