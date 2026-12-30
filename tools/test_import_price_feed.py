@@ -96,9 +96,23 @@ class TestImport(unittest.TestCase):
         self.assertIsNone(self.imported()["quote"]["unit_price_ils"])
 
     def test_unknown_item_status_rejected(self):
-        self.write(PRICE.replace("<ItemStatus>1", "<ItemStatus>2"), PROMO)
+        self.write(PRICE.replace("<ItemStatus>1", "<ItemStatus>9"), PROMO)
         with self.assertRaisesRegex(ValueError, "status unknown"):
             self.imported()
+
+    def test_added_item_status_is_valid(self):
+        self.write(PRICE.replace("<ItemStatus>1", "<ItemStatus>2"), PROMO)
+        self.assertEqual(self.imported()["product"]["item_status"], "2")
+        self.assertEqual(self.imported()["quote"]["estimated_total_ils"], "60.00")
+
+    def test_removed_item_status_is_rejected(self):
+        self.write(PRICE.replace("<ItemStatus>1", "<ItemStatus>0"), PROMO)
+        with self.assertRaisesRegex(ValueError, "code 0"):
+            self.imported()
+
+    def test_official_weighted_alias(self):
+        self.write(PRICE.replace("bIsWeighted", "Weighted"), PROMO)
+        self.assertEqual(self.imported()["product"]["shelf_price_ils"], "34.90")
 
     def test_quantity_is_from_feed_not_hardcoded(self):
         self.write(PRICE.replace("<Quantity>40", "<Quantity>42"), PROMO)

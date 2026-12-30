@@ -148,12 +148,16 @@ def price_item(root, barcode):
     item = matches[0]
     if field(item, "ItemType") != "1":
         raise ValueError("Cannot verify record has manufacturer barcode")
-    if field(item, "ItemStatus") != "1":
-        raise ValueError("Price record is removed or status unknown")
+    status = field(item, "ItemStatus")
+    # Official price-transparency regulation: 0 = removed, 1 = price update,
+    # 2 = newly added item. Both 1 and 2 are eligible in a full snapshot.
+    if status not in ("1", "2"):
+        raise ValueError("Price record is removed or status unknown (code " +
+                         (status if status.isdigit() and len(status) <= 3 else "missing/invalid") + ")")
     price = decimal(field(item, "ItemPrice"))
     if price is None or price <= 0:
         raise ValueError("Missing or invalid shelf price")
-    if field(item, "bIsWeighted", "IsWeighted") != "0":
+    if field(item, "bIsWeighted", "IsWeighted", "Weighted") != "0":
         raise ValueError("Weighted items are not supported")
     updated = parse_time(field(item, "PriceUpdateDate", "PriceUpdateDateTime"))
     count = pack_count(item)
@@ -161,7 +165,7 @@ def price_item(root, barcode):
             "manufacturer": field(item, "ManufacturerName"), "shelf_price_ils": money(price),
             "units_per_pack": count, "unit_price_ils": money(price / count) if count else None,
             "price_updated_at": updated.isoformat() if updated else None,
-            "raw_unit": field(item, "UnitQty", "UnitOfMeasure"), "raw_quantity": field(item, "Quantity"),
+            "item_status": status, "raw_unit": field(item, "UnitQty", "UnitOfMeasure"), "raw_quantity": field(item, "Quantity"),
             "raw_qty_in_package": field(item, "QtyInPackage")}
 
 

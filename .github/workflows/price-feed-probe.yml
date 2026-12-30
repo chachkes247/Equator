@@ -4,6 +4,8 @@ on:
   push:
     paths:
       - 'tools/fetch_shufersal.py'
+      - 'tools/import_price_feed.py'
+      - 'tools/build_price_batch.py'
       - '.github/workflows/price-feed-probe.yml'
 permissions:
   contents: read
