@@ -1,0 +1,39 @@
+name: Official price-feed probe
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/fetch_shufersal.py'
+      - '.github/workflows/price-feed-probe.yml'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Retrieve selected public full snapshots
+        run: |
+          python tools/fetch_shufersal.py \
+            --directory 'https://prices.shufersal.co.il/?page=5&sort=Branch&sortdir=ASC&storeId=124' \
+            --directory 'https://prices.shufersal.co.il/?page=50&sort=Branch&sortdir=ASC' \
+            --branch 1:117 --branch 5:41 --branch 2:413 --output "$RUNNER_TEMP/equator-feeds"
+      - name: Build a candidate comparison
+        run: |
+          as_of=$(python -c 'from datetime import datetime; from zoneinfo import ZoneInfo; print(datetime.now(ZoneInfo("Asia/Jerusalem")).isoformat())')
+          python tools/build_price_batch.py "$RUNNER_TEMP/equator-feeds" \
+            --source-url https://prices.shufersal.co.il/ --as-of "$as_of" \
+            --output "$RUNNER_TEMP/price-batch.json"
+      - name: Store normalized output only
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-price-batch
+          path: ${{ runner.temp }}/price-batch.json
+          retention-days: 7
+      - name: Report coverage
+        run: |
+          python -c 'import json,sys; b=json.load(open(sys.argv[1])); print("Matching SKU offers:",len(b["offers"])); print("Flagged files:",len(b["issues"])); sys.exit(0 if b["offers"] else 1)' "$RUNNER_TEMP/price-batch.json"

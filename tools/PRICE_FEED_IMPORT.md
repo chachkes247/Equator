@@ -61,3 +61,24 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools -p 'test_import_
 ```
 
 The tests generate temporary synthetic fixtures, including fabricated prices/branch IDs and an intentionally explicit fixture label. They cover two-pack arithmetic, package counts, club membership, expiration, incompatible or insufficient promotion metadata, GZIP, timestamp and branch mismatches, deltas, XML declaration rejection, and conservative repeat-redemption handling.
+
+## Official directory probe (experimental)
+
+The Shufersal connector reads only explicit HTTPS download links listed by the official
+transparency website and downloads a bounded selection of recent full snapshots. It
+refuses other hosts, redirects, unexpected files and oversized responses; temporary
+signed links are not stored or logged. Example:
+
+```sh
+python3 tools/fetch_shufersal.py \
+  --directory 'https://prices.shufersal.co.il/?page=5&sort=Branch&sortdir=ASC&storeId=124' \
+  --branch 1:117 --output ./downloads
+```
+
+Run the batch command afterwards. The listing page may change, access can fail, and
+the barcode may not be available at the selected branches. The read-only GitHub Actions
+**Official price-feed probe** tests three explicitly selected branches on two observed
+listing pages and retains only normalized candidate JSON for review. No raw retailer
+files are published; no candidate is automatically presented as a verified live price.
+The connector's unit tests use synthetic HTML and GZIP fixtures; real feed compatibility
+requires a successful probe and inspection.
