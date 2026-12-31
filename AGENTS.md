@@ -7,7 +7,7 @@ Pull latest main; use separate branches and small meaningful commits. Coordinate
 
 ## Next tasks
 - Antigravity candidate: inspect latest Official price-feed probe logs. Official Shufersal downloads succeeded (five files); target barcode 7290017088068 found in two branches, but missing/invalid ItemStatus blocked acceptance. Inspect exact fields via tools/inspect_price_feed.py; validate semantics against official specification before relaxing checks. Add regression tests; no automatic publication of unverified prices.
-- UI: integrate real products into a persistent basket model without mixing synthetic prices into totals. Current diaper comparison is a separate disclosure inside shopping list; quantity and route calculations are not yet unified. Preserve source timestamps, package counts, shipping unknowns and promotion eligibility.
+- UI: integrate real products into a persistent basket model without mixing synthetic prices into totals. Diaper quantity is persisted in state.diaperPacks and synchronized with the basket and comparison. Real diaper prices remain excluded from synthetic route totals; next integrate verified branch offers into a separate real-price route model. Preserve source timestamps, package counts, shipping unknowns and promotion eligibility.
 - Later: branch geography, authorized additional feeds, real price history and route optimization.
 
 Read README.md and tools/PRICE_FEED_IMPORT.md for details. Keep this guide current when handing off.
