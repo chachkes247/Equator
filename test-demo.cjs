@@ -156,3 +156,20 @@ assert.equal(evalIn('parseFeedDocument(batchTestData).map(x=>diaperQuote(x,2).to
 ctx.batchTestData.offers[1].source_url='https://example.com/another';
 assert.throws(()=>evalIn('parseFeedDocument(batchTestData)'),/אינם תואמים/);
 console.log('PASS: Python multi-branch batch, synthetic rejection, matching provenance, independent prices');
+
+// Real diaper basket quantity is persisted but never changes synthetic routes.
+const baselineRoute=evalIn('currentRoute.cost');
+const baselineTotal=get('selectedTotal').textContent;
+get('diaperPacks').value='4';get('diaperPacks').oninput();
+assert.equal(evalIn('state.diaperPacks'),4);
+assert.equal(JSON.parse(local['equator-v1']).diaperPacks,4);
+assert.ok(get('realItems').innerHTML.includes('>4<'));
+get('addProduct').value='diapers';get('add').onclick();
+assert.equal(evalIn('state.diaperPacks'),5);
+assert.equal(get('diaperPacks').value,5);
+assert.equal(evalIn('currentRoute.cost'),baselineRoute);
+assert.equal(get('selectedTotal').textContent,baselineTotal);
+evalIn('setDiaperPacks(0)');assert.equal(get('realItems').innerHTML,'');
+assert.equal(get('diaperPacks').value,'');
+evalIn('setDiaperPacks(25)');assert.equal(evalIn('state.diaperPacks'),20);
+console.log('PASS: real diaper quantity sync, persistence, remove, limits, independent synthetic totals');
